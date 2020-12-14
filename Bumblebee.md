@@ -1,4 +1,4 @@
-# Configuration / Troubleshooting for Bumbleblee
+## Configuration / Troubleshooting for Bumbleblee
 
 While it is generally preferred to use something like `system76-power` and PRIME offloading, this requires rebooting to be able to unload the `nvidia` driver, which is a requirement to detach the clipboard.
 You can allow for the driver to be unloaded by blacklisting all drivers at boot, ensuring that XWayland/X11 won't load and bind to them, which however breaks PRIME, leaving you bumblebee/optirun/primusrun/pvkrun as pretty much the only solution.
