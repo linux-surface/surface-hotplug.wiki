@@ -18,7 +18,7 @@ Additionally, you may want to ensure that you have the following configuration o
 
   [driver-nvidia]
   KernelDriver=nvidia       # use the NVIDIA kernel driver
-  PMMethod=none             # don't use bbswitch/vga-switcheroo, need to manually set power via surface-control
+  PMMethod=none             # don't use bbswitch/vga-switcheroo, runtime PM should do this for us
   # ...
   XorgConfFile=/etc/bumblebee/xorg.conf.nvidia    # xorg config to use
   # ...
