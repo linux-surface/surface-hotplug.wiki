@@ -2,6 +2,8 @@ The dGPU power is controlled by the kernel.
 To achieve the best results for your desired use-case, you may however need to configure a couple of things.
 This page describes how to configure basic runtime power-management for the dGPU.
 
+For use with X11, the nvidia-settings application provides [some options](https://github.com/linux-surface/linux-surface/issues/358#issuecomment-760167404).
+
 ## Finding the dGPU PCIe Device
 
 For some of the configuration below, you will need to access the dGPU in sysfs.
