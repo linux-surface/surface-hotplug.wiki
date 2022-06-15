@@ -129,3 +129,19 @@ This will return the current power state of the device, which can be
 Ideally, you want it to be in `D3cold` when it's not in use.
 Note, however, that if configured for hybrid mode as described above, this state may not be achievable due to XWayland/X11.
 You can get around this by blacklisting all drivers at boot and then later removing that blacklist (e.g. via system76-power), which, however, has the drawback that you can't use PRIME offloading any more and need to rely on bumblebee again.
+
+#### Wayland (&XWayland)
+You can prevent wayland from hanging onto the nvidia driver by removing the egl_vendor file **this will prevent wayland from using nvidia**
+`sudo mv /usr/share/glvnd/egl_vendor.d/10_nvidia.json /usr/share/glvnd/egl_vendor.d/10_nvidia.json.backup`
+
+Now if you unload the drivers like follows, your gpu should show as being in power state `D3Cold`
+```
+sudo rmmod nvidia_drm nvidia_modeset nvidia
+```
+If you want to launch a game simply reload the nvidia drivers and then use prime-run to start the relevant game.
+```
+sudo modprobe nvidia_drm
+sudo modprobe nvidia_modeset
+sudo modprobe nvidia
+```
+
