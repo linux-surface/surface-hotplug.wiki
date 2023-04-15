@@ -131,17 +131,25 @@ Note, however, that if configured for hybrid mode as described above, this state
 You can get around this by blacklisting all drivers at boot and then later removing that blacklist (e.g. via system76-power), which, however, has the drawback that you can't use PRIME offloading any more and need to rely on bumblebee again.
 
 #### Wayland (&XWayland)
-You can prevent wayland from hanging onto the nvidia driver by removing the egl_vendor file **this will prevent wayland from using nvidia**
-`sudo mv /usr/share/glvnd/egl_vendor.d/10_nvidia.json /usr/share/glvnd/egl_vendor.d/10_nvidia.json.backup`
+You can prevent wayland from hanging onto the nvidia driver by adding the following environment variables to `/etc/environment` **this will prevent programs from using nvidia by default**
+```
+__EGL_VENDOR_LIBRARY_FILENAMES="/usr/share/glvnd/egl_vendor.d/50_mesa.json"
+VK_ICD_FILENAMES=/usr/share/vulkan/icd.d/intel_icd.x86_64.json:/usr/share/vulkan/icd.d/intel_icd.i686.json
+DXVK_FILTER_DEVICE_NAME="Intel"
+VKD3D_FILTER_DEVICE_NAME="Intel"
+__GLX_VENDOR_LIBRARY_NAME="mesa"
+VDPAU_DRIVER=va_gl
+CUDA_VISIBLE_DEVICES=""
+```
 
 Now if you unload the drivers like follows, your gpu should show as being in power state `D3Cold`
 ```
 sudo rmmod nvidia_drm nvidia_modeset nvidia
 ```
-If you want to launch a game simply reload the nvidia drivers and then use prime-run to start the relevant game.
+If you want to launch a game simply reload the nvidia drivers and then use prime-run to set the right environment variables to start the relevant game.
 ```
 sudo modprobe nvidia_drm
 sudo modprobe nvidia_modeset
 sudo modprobe nvidia
 ```
-
+To use CUDA, unset `CUDA_VISIBLE_DEVICES`.
