@@ -138,11 +138,13 @@ VDPAU_DRIVER=va_gl
 CUDA_VISIBLE_DEVICES=null
 ```
 
-Finally, make sure the systemd hooks relating to suspend/hibernate/resume are enabled- these allow the system to enter sleep mode even when the nvidia driver is in use.
+Finally, make sure the systemd hooks relating to suspend/hibernate/resume are enabled- these allow the system to enter sleep mode even when the nvidia driver is in use. Also, ensure the nvidia persistence daemon is disabled- its purpose is to prevent devices from entering D3Cold.
 
 ```sh
 systemctl enable nvidia-suspend.service nvidia-resume.service nvidia-hibernate.service nvidia-suspend-then-hibernate.service
+systemctl disable --now nvidia-persistenced.service
 ```
+
 
 ### Ensuring Everything Works
 
@@ -159,7 +161,7 @@ Ideally, you want it to be in `D3cold` when it's not in use. Again, you can run 
 
 There are a number of programs which help the user manage when a dGPU gets used, but nvidia explicitly discourages all of them except for `switcheroo-control`.
 
-Once installed, make sure the service is enabled: `systemctl enable --now switcheroo-control.service`.
+Once installed, make sure the service is enabled: `systemctl enable --now switcheroo-control.service`.  
 If you use Gnome, you can now right click programs and "run with dedicated gpu". Programs can be configured to always prefer the dGPU by their desktop entries, in which case the rightclick menu will show "run with internal gpu". Other DEs besides Gnome may support this as well.
 
 Steam, for example, ships with a desktop file that prefers the dGPU. The relevant lines can be added to any desktop file, under section `[Desktop Entry]` like so:
