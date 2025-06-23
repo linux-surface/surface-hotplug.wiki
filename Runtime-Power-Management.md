@@ -141,7 +141,6 @@ systemctl enable nvidia-suspend.service nvidia-resume.service nvidia-hibernate.s
 systemctl disable --now nvidia-persistenced.service
 ```
 
-
 ### Ensuring Everything Works
 
 To ensure that the dGPU is turned off when it's not in use, you can query the `power_state` attribute of the device with `surfacectl status` if installed, or without by running `cat /sys/bus/pci/devices/<dgpu>/power_state`.
@@ -170,6 +169,41 @@ X-KDE-RunOnDiscreteGpu=true
 Switcherooctl also has a cli: `switcherooctl launch <program>`.
 
 To use CUDA, unset `CUDA_VISIBLE_DEVICES` in your shell.
+
+### Preventing clipboard detachment while dGPU is in use
+
+Edit `/etc/surface-dtx/detach.sh` and add a condition that checks `/sys/bus/pci/devices/<dgpu>/power_state` for D3cold. The following example is specific to the Surface Book 3, be sure to validate the sysfs path for your device.
+
+```diff
+#!/usr/bin/env sh
+# surface-dtx detachment handler
+
++# Abort if dGPU is in use
++read dgpu_state < /sys/bus/pci/devices/0000:00:1d.4/0000:02:00.0/power_state
++if [ $dgpu_state != D3cold ]; then
++    exit 1
++fi
++
+# unmount all USB devices
+for usb_dev in /dev/disk/by-id/usb-*
+do
+    dev=$(readlink -f $usb_dev)
+    mount -l | grep -q "^$dev\s" && umount "$dev"
+done
+
+# signal commence
+exit $EXIT_DETACH_COMMENCE
+# The exit signal determines the continuation of the detachment-procedure. A
+# value of EXIT_DETACH_COMMENCE (0/success), causes the detachment procedure
+# to open the latch, while a value of EXIT_DETACH_ABORT (1, or any other
+# non-zero value) will cause the detachment-procedure to be aborted. On an
+# abort caused by this script, the detach_abort handler will _not_ be
+# executed. It is therefore the the responsibility of this handler-executable
+# to ensure the device state is properly reset to the state before its
+# execution, if required.
+```
+
+Be sure the service is enabled by running `systemctl enable --now surface-dtx-daemon.service`.
 
 ### Further reading
 
