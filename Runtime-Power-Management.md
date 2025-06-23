@@ -8,7 +8,7 @@ For use with X11, the nvidia-settings application provides [some options](https:
 
 For some of the configuration below, you will need to access the dGPU in sysfs.
 To find the correct sysfs path, you will need to know your bus, device, and function numbers.
-You can get those via `lspci -PP | grep -i nvidia`.
+You can get those via `lspci -PPD | grep -i nvidia`.
 This should yield something like
 ```
 00:1d.4/02:00.0 3D controller: NVIDIA Corporation TU117M [GeForce GTX 1650 Mobile / Max-Q] (rev a1)
