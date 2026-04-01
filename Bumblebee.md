@@ -41,4 +41,4 @@ Additionally, you may want to ensure that you have the following configuration o
 
 Also ensure that the nvidia persistence daemon is not running with something like `sudo ps aux | grep nvidia`. It intentionally prevents the driver from releasing the dGPU and therefore stops it from going to D3cold. On Debian 11 the `nvidia-persistenced` systemd unit is enabled by default and `systemctl disable nvidia-persistenced` solves the problem.
 
-[1]: https://github.com/linux-surface/surface-hotplug/wiki/Basic-Configuration#finding-the-dgpu-pcie-device
+[1]: https://github.com/linux-surface/surface-hotplug/wiki/Runtime-Power-Management#finding-the-dgpu-pcie-device
