@@ -125,13 +125,9 @@ A full list of options can be found by running `cat /proc/driver/nvidia/params |
 
 Your desktop environment (or other software) may grab the dGPU and never release it. You can prevent wayland from hanging onto the nvidia driver by adding the following environment variables to `/etc/environment`.
 ```sh
-__EGL_VENDOR_LIBRARY_FILENAMES="/usr/share/glvnd/egl_vendor.d/50_mesa.json"
-VK_ICD_FILENAMES=/usr/share/vulkan/icd.d/intel_icd.x86_64.json:/usr/share/vulkan/icd.d/intel_icd.i686.json
+VK_ICD_FILENAMES=/usr/share/vulkan/icd.d/intel_icd.json
 DXVK_FILTER_DEVICE_NAME="Intel"
 VKD3D_FILTER_DEVICE_NAME="Intel"
-__GLX_VENDOR_LIBRARY_NAME="mesa"
-VDPAU_DRIVER=va_gl
-CUDA_VISIBLE_DEVICES=null
 ```
 
 Finally, make sure the systemd hooks relating to suspend/hibernate/resume are enabled- these allow the system to enter sleep mode even when the nvidia driver is in use. Also, ensure the nvidia persistence daemon is disabled- its purpose is to prevent devices from entering D3Cold.
@@ -151,6 +147,11 @@ This will return the current power state of the device, which can be
 - `D3cold` if fully turned off.
 
 Ideally, you want it to be in `D3cold` when it's not in use. Again, you can run `nvidia-smi` to list any processes using the dGPU.
+
+> [!NOTE]
+> Your dGPU may report itself being in `D0`, even if `nvidia-smi` doesn't report any processes utilizing the dGPU. Note that some applications, utilities, and desktop extensions may hook onto the dGPU *without* actually utilizing it. For example, applications like `btop` or some certain desktop system monitor widgets may always hook onto the dGPU in order to read its resource usage, and therefore keep it enabled in `D0`.
+>
+> This may be worth noting, especially for Surface Book users, if you follow the instructions below to prevent clipboard detachment while the dGPU is in use. 
 
 ### Making use of the dGPU
 
@@ -190,18 +191,16 @@ do
     dev=$(readlink -f $usb_dev)
     mount -l | grep -q "^$dev\s" && umount "$dev"
 done
-
-# signal commence
-exit $EXIT_DETACH_COMMENCE
-# The exit signal determines the continuation of the detachment-procedure. A
-# value of EXIT_DETACH_COMMENCE (0/success), causes the detachment procedure
-# to open the latch, while a value of EXIT_DETACH_ABORT (1, or any other
-# non-zero value) will cause the detachment-procedure to be aborted. On an
-# abort caused by this script, the detach_abort handler will _not_ be
-# executed. It is therefore the the responsibility of this handler-executable
-# to ensure the device state is properly reset to the state before its
-# execution, if required.
 ```
+
+> [!TIP]
+> You may choose to send a desktop notification for additional feedback while attempting to detach.
+>
+> For example, with systemd and `notify-send`, inserting above `exit 1`:
+> ```
+> systemd-run --machine=YOUR_USER@.host --user notify-send -u critical -t 5000 -i dialog-warning 'Surface DTX' 'Cannot undock from keyboard, dGPU is in use'
+> ```
+> Replacing `YOUR_USER` with your Linux username.
 
 Be sure the service is enabled by running `systemctl enable --now surface-dtx-daemon.service`.
 
