@@ -149,9 +149,9 @@ This will return the current power state of the device, which can be
 Ideally, you want it to be in `D3cold` when it's not in use. Again, you can run `nvidia-smi` to list any processes using the dGPU.
 
 > [!NOTE]
-> Your dGPU may report itself being in `D0`, even if `nvidia-smi` doesn't report any processes utilizing the dGPU. Note that some applications, utilities, and desktop extensions may hook onto the dGPU *without* actually utilizing it. For example, applications like `btop` or some certain desktop system monitor widgets may always hook onto the dGPU in order to read its resource usage, and therefore keep it enabled in `D0`.
+> Your dGPU may report itself being in `D0`, even if `nvidia-smi` doesn't report any processes utilizing the dGPU. Note that some applications, utilities, and desktop extensions may hook onto the dGPU *without* actually utilizing it. For example, applications like `btop` or some certain desktop system monitor widgets may always hook onto the dGPU in order to read its resource usage, therefore keeping it enabled in `D0`.
 >
-> This may be worth noting, especially for Surface Book users, if you follow the instructions below to prevent clipboard detachment while the dGPU is in use. 
+> This may be worth noting, especially after following [the instructions below](#Preventing-clipboard-detachment-while-dGPU-is-in-use) to prevent clipboard detachment while the dGPU is in use. 
 
 ### Making use of the dGPU
 
