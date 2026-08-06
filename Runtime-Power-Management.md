@@ -125,10 +125,16 @@ A full list of options can be found by running `cat /proc/driver/nvidia/params |
 
 Your desktop environment (or other software) may grab the dGPU and never release it. You can prevent wayland from hanging onto the nvidia driver by adding the following environment variables to `/etc/environment`.
 ```sh
-VK_ICD_FILENAMES=/usr/share/vulkan/icd.d/intel_icd.json
+__EGL_VENDOR_LIBRARY_FILENAMES="/usr/share/glvnd/egl_vendor.d/50_mesa.json"
+VK_ICD_FILENAMES=/usr/share/vulkan/icd.d/intel_icd.x86_64.json:/usr/share/vulkan/icd.d/intel_icd.i686.json
 DXVK_FILTER_DEVICE_NAME="Intel"
 VKD3D_FILTER_DEVICE_NAME="Intel"
+__GLX_VENDOR_LIBRARY_NAME="mesa"
+VDPAU_DRIVER=va_gl
 ```
+
+> [!CAUTION]
+> Please confirm that the files set for `VK_ICD_FILENAMES` exist. On Fedora-based distributions, it will most likely be `/usr/share/vulkan/icd.d/intel_icd.x86_64.json:/usr/share/vulkan/icd.d/intel_icd.i686.json`. On other distributions, such as Arch for example, you will most likely only have `/usr/share/vulkan/icd.d/intel_icd.json` available.
 
 Finally, make sure the systemd hooks relating to suspend/hibernate/resume are enabled- these allow the system to enter sleep mode even when the nvidia driver is in use. Also, ensure the nvidia persistence daemon is disabled- its purpose is to prevent devices from entering D3Cold.
 
